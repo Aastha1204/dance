@@ -1,6 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -14,6 +15,17 @@ class Settings(BaseSettings):
     # Database: postgresql+psycopg://... in production (Supabase), sqlite for local demo/tests
     DATABASE_URL: str = "sqlite:///./danceflow.db"
     DB_ENFORCE_RLS: bool = False  # Postgres only: run each request as role `authenticated` with JWT claims
+    CRON_SECRET: str | None = None  # protects /api/cron/reminders (Vercel Cron or an external scheduler)
+    VERCEL: str | None = None  # set by Vercel itself; serverless has no background threads or connection pool
+
+    @field_validator("DATABASE_URL")
+    @classmethod
+    def _psycopg_driver(cls, v: str) -> str:
+        """Hosts such as Neon and Supabase hand out postgres:// URLs; use the installed psycopg 3 driver."""
+        for prefix in ("postgres://", "postgresql://"):
+            if v.startswith(prefix):
+                return "postgresql+psycopg://" + v[len(prefix):]
+        return v
 
     # Auth
     AUTH_PROVIDER: Literal["local", "supabase"] = "local"

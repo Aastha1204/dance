@@ -44,3 +44,12 @@ docker compose --profile full up --build
 * **Logs:** the API writes structured logs to stdout, and Render keeps them. Notification delivery status is in `notification_logs`, visible under Notifications → Deliveries. AI questions are in `ai_interaction_logs`. Sensitive actions are in `audit_logs` (Settings → Audit log).
 * **Automation:** Settings → Automation shows each rule's last run and result. If `last_run_at` stops advancing, beat is down.
 * **Errors:** set `SENTRY_DSN` on the API and worker to send exceptions to Sentry.
+
+## Demo on Vercel (two projects, one Neon database)
+
+1. Create a free Postgres database (Neon). Use an empty one, for demo data only.
+2. On your computer: `cd backend`, then `.venv\Scripts\python -m scripts.setup_demo_db`.
+3. Vercel project 1 (Root Directory `backend`): set `APP_ENV=demo`, `AUTH_PROVIDER=local`, `DATABASE_URL`, `JWT_SECRET`, `COOKIE_SECURE=true`, `CRON_SECRET`, `DEMO_ONE_CLICK_LOGIN=true`.
+4. Vercel project 2 (Root Directory `frontend`): set `BACKEND_URL` to project 1's production URL, without a trailing slash.
+
+Limits: the free plan runs the cron only once a day (08:00 IST), so there is no automatic one-hour reminder; an external scheduler can call `/api/cron/reminders` more often with `Authorization: Bearer <CRON_SECRET>`. File uploads do not work without Supabase Storage. One-tap login lets anyone with the link sign in.

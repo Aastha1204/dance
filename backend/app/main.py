@@ -1,3 +1,4 @@
+import hmac
 import logging
 from contextlib import asynccontextmanager
 
@@ -22,7 +23,7 @@ log = logging.getLogger("danceflow")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    local = not settings.REDIS_URL and settings.APP_ENV == "demo"
+    local = not settings.REDIS_URL and not settings.VERCEL and settings.APP_ENV == "demo"
     if local:
         local_scheduler.start()
     yield
@@ -70,6 +71,16 @@ async def validation_handler(request: Request, exc: RequestValidationError):
 async def unhandled(request: Request, exc: Exception):
     log.exception("Unhandled error on %s", request.url.path)
     return JSONResponse({"detail": "Internal server error"}, status_code=500)
+
+
+@app.get("/api/cron/reminders", include_in_schema=False)
+def cron_reminders(request: Request):
+    """For hosts without a background worker: Vercel Cron (or any scheduler) calls this with the secret."""
+    sent = request.headers.get("authorization", "")
+    if not settings.CRON_SECRET or not hmac.compare_digest(sent.encode(), f"Bearer {settings.CRON_SECRET}".encode()):
+        return JSONResponse({"detail": "Unauthorized"}, status_code=401)
+    local_scheduler.run_once()
+    return {"ok": True}
 
 
 @app.get("/api/health", tags=["health"])

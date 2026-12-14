@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 
 from sqlalchemy import DateTime, create_engine, event, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+from sqlalchemy.pool import NullPool
 from sqlalchemy.types import TypeDecorator
 
 from app.core.config import settings
@@ -42,8 +43,10 @@ class Base(DeclarativeBase):
     pass
 
 
-connect_args = {"check_same_thread": False} if settings.is_sqlite else {}
-engine = create_engine(settings.DATABASE_URL, connect_args=connect_args, pool_pre_ping=True, future=True)
+# prepare_threshold=None: hosted connection poolers (Neon, Supabase) do not support server-side prepared statements.
+connect_args = {"check_same_thread": False} if settings.is_sqlite else {"prepare_threshold": None}
+engine = create_engine(settings.DATABASE_URL, connect_args=connect_args, pool_pre_ping=True, future=True,
+                       **({"poolclass": NullPool} if settings.VERCEL else {}))
 
 if settings.is_sqlite:
     @event.listens_for(engine, "connect")
