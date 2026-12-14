@@ -1,0 +1,43 @@
+# Local production-like stack: Postgres 16 + Redis 7 (+ optional API/worker/beat containers).
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: danceflow
+      POSTGRES_PASSWORD: danceflow_local_only
+      POSTGRES_DB: danceflow
+    ports: ["5433:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U danceflow"], interval: 5s, retries: 10}
+  redis:
+    image: redis:7-alpine
+    ports: ["6380:6379"]
+  api:
+    profiles: [full]
+    build: ./backend
+    env_file: ./backend/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://danceflow:danceflow_local_only@db:5432/danceflow
+      REDIS_URL: redis://redis:6379/0
+    ports: ["8000:8000"]
+    depends_on: {db: {condition: service_healthy}, redis: {condition: service_started}}
+  worker:
+    profiles: [full]
+    build: ./backend
+    command: celery -A app.workers.celery_app worker --loglevel=INFO --concurrency=2
+    env_file: ./backend/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://danceflow:danceflow_local_only@db:5432/danceflow
+      REDIS_URL: redis://redis:6379/0
+    depends_on: [db, redis]
+  beat:
+    profiles: [full]
+    build: ./backend
+    command: celery -A app.workers.celery_app beat --loglevel=INFO
+    env_file: ./backend/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://danceflow:danceflow_local_only@db:5432/danceflow
+      REDIS_URL: redis://redis:6379/0
+    depends_on: [redis]
+volumes:
+  pgdata:

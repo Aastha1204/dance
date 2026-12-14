@@ -1,0 +1,161 @@
+@import "tailwindcss";
+
+/* Piyush Academy theme: lavender and white. */
+@theme {
+  --color-bg: #f7f5fc;
+  --color-surface: #ffffff;
+  --color-surface-2: #f1edfa;
+  --color-border: #e2dcf2;
+  --color-muted: #6b6684;
+  --color-fg: #2d2a3e;
+  --color-primary: #7c5cc4;
+  --color-primary-fg: #ffffff;
+  --color-accent: #a58ee0;
+  --color-success: #2e7d5b;
+  --color-warning: #a86412;
+  --color-danger: #c2415b;
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+html {
+  color-scheme: light;
+}
+html,
+body {
+  background: var(--color-bg);
+  color: var(--color-fg);
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #d3caee transparent;
+}
+
+.gradient-text {
+  background: linear-gradient(90deg, #5b3fa8, #7c5cc4 60%, #a58ee0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---------- 3D depth ---------- */
+.stage-3d {
+  perspective: 1400px;
+  perspective-origin: 50% 20%;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: rotateX(7deg) translateY(18px) translateZ(-40px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.page-enter {
+  transform-origin: 50% 0;
+  animation: page-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.card-3d {
+  transform-style: preserve-3d;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  box-shadow: 0 8px 22px -16px rgba(76, 56, 130, 0.35);
+}
+.card-3d:hover {
+  transform: translateY(-2px) translateZ(0);
+  border-color: #cbbcf0;
+  box-shadow: 0 14px 30px -18px rgba(124, 92, 196, 0.45);
+}
+
+.tilt {
+  transition: transform 0.15s ease-out, box-shadow 0.25s ease;
+  will-change: transform;
+}
+
+.btn-3d {
+  border-bottom-width: 3px;
+  transition: transform 0.08s ease, border-bottom-width 0.08s ease, filter 0.2s ease;
+}
+.btn-3d:hover {
+  filter: brightness(1.08);
+}
+.btn-3d:active {
+  transform: translateY(2px);
+  border-bottom-width: 1px;
+}
+
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0) rotateY(0);
+  }
+  50% {
+    transform: translateY(-8px) rotateY(8deg);
+  }
+}
+.float-3d {
+  animation: float-y 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .float-3d {
+    animation: none;
+  }
+  .card-3d,
+  .tilt,
+  .btn-3d {
+    transition: none;
+  }
+}
+
+/* FullCalendar theme overrides */
+.fc {
+  --fc-border-color: var(--color-border);
+  --fc-page-bg-color: transparent;
+  --fc-neutral-bg-color: var(--color-surface-2);
+  --fc-list-event-hover-bg-color: var(--color-surface-2);
+  --fc-today-bg-color: rgba(124, 92, 196, 0.12);
+  --fc-button-bg-color: var(--color-surface-2);
+  --fc-button-border-color: var(--color-border);
+  --fc-button-text-color: var(--color-fg);
+  --fc-button-hover-border-color: var(--color-border);
+  --fc-button-active-border-color: var(--color-primary);
+  --fc-button-hover-bg-color: #e7e0f7;
+  --fc-button-active-bg-color: var(--color-primary);
+  --fc-event-border-color: transparent;
+  font-size: 0.82rem;
+}
+.fc .fc-toolbar-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.fc .fc-col-header-cell-cushion,
+.fc .fc-daygrid-day-number {
+  color: var(--color-muted);
+}
+.fc .fc-list-day-cushion {
+  background: var(--color-surface-2);
+}
+
+.prose-ai p {
+  margin: 0.35rem 0;
+}
+.prose-ai ul {
+  list-style: disc;
+  padding-left: 1.2rem;
+}
+.prose-ai strong {
+  color: var(--color-fg);
+}
+.fc .fc-button-primary:not(:disabled).fc-button-active {
+  color: #fff;
+}
